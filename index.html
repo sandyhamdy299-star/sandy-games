@@ -148,7 +148,8 @@
         ];
         var currentFilter = "all", isEGP = false, egpRate = 54.2;
         var favs = JSON.parse(localStorage.getItem("sandy_favs") || "[]");
-        var domain = "store.steampowered" + ".com/app/";
+        var domain = "www.g2a" + ".com/n/reflink-ee97f55802?search=";
+
         var cdn = "cdn.cloudflare.steamstatic" + ".com/steam/apps/";
         var yt = "www.youtube" + ".com/results?search_query=";
 
@@ -200,7 +201,8 @@
             document.getElementById("mSpecs").innerHTML = "<strong>💻 متطلبات التشغيل:</strong><br>" + g.specs;
             document.getElementById("mPrice").innerText = g.usd === 0 ? "مجاناً" : formatPrice(g.usd);
             document.getElementById("mTrailer").href = "https://" + yt + encodeURIComponent(g.name + " official trailer");
-            document.getElementById("mLink").href = "https://" + domain + g.id;
+            document.getElementById("mLink").href = "https://" + domain + encodeURIComponent(g.name);
+
             document.getElementById("detailsModal").style.display = "flex";
         }
 
