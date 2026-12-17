@@ -5,49 +5,246 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>متجر الألعاب الشامل - Sandy Hamdy</title>
     <style>
-        body { font-family: Tahoma, sans-serif; background: #0b0c10; color: white; margin: 0; padding: 20px; }
-        .top-bar { display: flex; justify-content: space-between; padding: 12px 20px; background: #1f2833; border-radius: 10px; margin-bottom: 20px; color: #66fcf1; font-weight: bold; }
-        header { text-align: center; padding: 20px; background: #1f2833; border: 1px solid #45a29e; border-radius: 15px; margin-bottom: 20px; }
-        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
-        .card { background: #1f2833; border-radius: 12px; overflow: hidden; border: 1px solid #2c3531; text-align: center; padding-bottom: 15px; }
-        .card img { width: 100%; height: 130px; object-fit: cover; }
-        .price { color: #66fcf1; font-size: 18px; font-weight: bold; margin: 10px 0; }
-        .buy-btn { background: #45a29e; color: #0b0c10; padding: 10px 15px; border-radius: 8px; font-weight: bold; text-decoration: none; display: inline-block; width: 80%; }
+        body { font-family: Tahoma, sans-serif; background: #0b0c10; color: white; margin: 0; padding: 15px; }
+        .promo-bar { background: linear-gradient(90deg, #ff4757, #ff6b81); color: white; text-align: center; padding: 10px; border-radius: 8px; font-weight: bold; font-size: 14px; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .timer { background: #0b0c10; color: #66fcf1; padding: 4px 12px; border-radius: 15px; font-family: monospace; font-size: 15px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 20px; background: #1f2833; border-radius: 10px; margin-bottom: 20px; color: #66fcf1; font-weight: bold; }
+        .top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .action-pill { background: #66fcf1; color: #0b0c10; border: none; padding: 7px 14px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .share-pill { background: #45a29e; color: white; }
+        
+        /* بانر لعبة الأسبوع */
+        .hero-banner { background: linear-gradient(rgba(11, 12, 16, 0.7), rgba(11, 12, 16, 0.9)), url('https://steamstatic.com') center/cover; border: 1px solid #66fcf1; border-radius: 15px; padding: 35px 25px; text-align: right; margin-bottom: 25px; }
+        .hero-tag { background: #ffc107; color: #0b0c10; padding: 4px 12px; border-radius: 15px; font-size: 12px; font-weight: bold; }
+        .hero-btn { background: #66fcf1; color: #0b0c10; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; margin-top: 10px; }
+
+        .controls { display: flex; flex-direction: column; align-items: center; gap: 15px; margin-bottom: 25px; }
+        .search-row { display: flex; gap: 10px; width: 95%; max-width: 650px; flex-wrap: wrap; justify-content: center; }
+        .search-input { flex: 1; min-width: 220px; padding: 12px 20px; border-radius: 25px; border: 1px solid #45a29e; background: #1f2833; color: white; font-size: 15px; outline: none; }
+        .sort-select { padding: 12px 15px; border-radius: 25px; border: 1px solid #45a29e; background: #1f2833; color: #66fcf1; font-weight: bold; outline: none; cursor: pointer; }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+        .f-btn { background: #1f2833; color: white; border: 1px solid #45a29e; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .f-btn.active { background: #66fcf1; color: #0b0c10; }
+        
+        .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+        .card { background: #1f2833; border-radius: 12px; overflow: hidden; border: 1px solid #2c3531; text-align: center; padding-bottom: 15px; transition: 0.3s; position: relative; }
+        .card:hover { transform: translateY(-5px); border-color: #66fcf1; }
+        .card img { width: 100%; height: 135px; object-fit: cover; cursor: pointer; }
+        .hot-badge { position: absolute; top: 10px; right: 10px; background: #ff4757; color: white; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+        .fav-btn { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.7); border: none; color: white; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+        .rating { color: #ffc107; font-size: 13px; margin-top: 8px; }
+        .price-box { margin: 8px 0 12px; }
+        .old-price { color: #888; text-decoration: line-through; font-size: 14px; margin-left: 6px; }
+        .price { color: #66fcf1; font-size: 18px; font-weight: bold; }
+        .buy-btn { background: linear-gradient(90deg, #45a29e, #66fcf1); color: #0b0c10; padding: 10px 15px; border-radius: 8px; font-weight: bold; border: none; cursor: pointer; width: 85%; font-size: 14px; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: #1f2833; padding: 25px; border-radius: 15px; width: 90%; max-width: 450px; text-align: center; border: 1px solid #66fcf1; position: relative; }
+        .close-btn { position: absolute; top: 10px; left: 15px; font-size: 26px; cursor: pointer; color: #ff4757; font-weight: bold; }
+        .specs-box { background: #0b0c10; padding: 10px; border-radius: 8px; font-size: 13px; color: #ccc; margin: 12px 0; text-align: right; }
+        .trailer-btn { background: #ff0000; color: white; padding: 10px 15px; border-radius: 8px; font-weight: bold; text-decoration: none; display: inline-block; width: 85%; margin-bottom: 10px; font-size: 14px; }
+        
+        /* آراء العملاء */
+        .reviews-section { margin-top: 45px; text-align: center; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-top: 15px; }
+        .review-card { background: #1f2833; padding: 18px; border-radius: 12px; border: 1px solid #2c3531; text-align: right; }
+        
+        footer { margin-top: 35px; padding: 25px; background: #1f2833; border-radius: 12px; text-align: center; border-top: 2px solid #45a29e; }
+        .social-links { display: flex; justify-content: center; gap: 15px; margin: 15px 0; flex-wrap: wrap; }
+        .s-btn { padding: 8px 18px; border-radius: 20px; text-decoration: none; color: white; font-weight: bold; font-size: 14px; }
     </style>
 </head>
 <body>
-    <div class="top-bar"><span>مصممة الموقع: sandy hamdy</span><span>🔥 12 لعبة عالمية</span></div>
-    <header><h1>🎮 متجر الألعاب الشامل</h1><p>أقوى الألعاب الأصلية للكمبيوتر</p></header>
+    <div class="promo-bar">
+        <span>🔥 عروض نهاية الأسبوع: خصومات تصل إلى 65% تنتهي خلال:</span>
+        <span class="timer" id="countdown">04:59:59</span>
+    </div>
+
+    <div class="top-bar">
+        <span>مصممة الموقع: sandy hamdy</span>
+        <div class="top-actions">
+            <button id="currBtn" class="action-pill" onclick="toggleCurrency()">💱 الأسعار: بالجنيه المصري (EGP)</button>
+            <button class="action-pill share-pill" onclick="shareStore()">📤 مشاركة المتجر</button>
+        </div>
+    </div>
+
+    <div class="hero-banner">
+        <span class="hero-tag">👑 لعبة الأسبوع المميزة</span>
+        <h1 style="margin:10px 0;">Red Dead Redemption 2</h1>
+        <p style="color:#ddd; max-width:500px; font-size:14px;">عش تجربة العالم المفتوح الأكثر واقعية في التاريخ بخصم حصري لفترة محدودة.</p>
+        <button class="hero-btn" onclick="openDetailsById(1174180)">استكشف العرض الآن 🔥</button>
+    </div>
+
+    <div class="controls">
+        <div class="search-row">
+            <input type="text" id="search" class="search-input" onkeyup="render()" placeholder="🔍 ابحث عن اسم اللعبة...">
+            <select id="sortSelect" class="sort-select" onchange="render()">
+                <option value="default">الترتيب: الافتراضي</option>
+                <option value="low">السعر: من الأقل للأعلى</option>
+                <option value="high">السعر: من الأعلى للأقل</option>
+                <option value="rate">الأعلى تقييماً ⭐</option>
+            </select>
+        </div>
+        <div class="filters">
+            <button class="f-btn active" onclick="setFilter('all', this)">الكل (12)</button>
+            <button class="f-btn" onclick="setFilter('free', this)">ألعاب مجانية</button>
+            <button class="f-btn" onclick="setFilter('paid', this)">ألعاب مدفوعة</button>
+            <button class="f-btn" onclick="setFilter('action', this)">حرب وسباق</button>
+            <button class="f-btn" onclick="setFilter('fav', this)">المفضلة ❤️ (<span id="favCount">0</span>)</button>
+        </div>
+    </div>
+
     <div class="games-grid" id="grid"></div>
+
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <img id="mImg" src="" style="width:100%; border-radius:10px; margin-bottom:10px;">
+            <h2 id="mTitle" style="margin:5px 0;"></h2>
+            <p id="mDesc" style="color:#ccc; font-size:14px;"></p>
+            <div class="specs-box" id="mSpecs"></div>
+            <p id="mPrice" class="price"></p>
+            <a id="mTrailer" href="#" target="_blank" class="trailer-btn">🎬 مشاهدة فيديو اللعب (Trailer)</a>
+            <a id="mLink" href="#" target="_blank" class="buy-btn" style="text-decoration:none; display:inline-block;">الانتقال للمتجر الرسمي 🛒</a>
+        </div>
+    </div>
+    <div class="reviews-section">
+        <h2 style="color:#66fcf1;">💬 آراء اللاعبين في متجرنا</h2>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div style="color:#ffc107;">⭐⭐⭐⭐⭐</div>
+                <p style="font-size:14px; color:#ddd;">"متجر ممتاز وسريع، لقيت عليه لعبة GTA V بأفضل سعر وفتحت معايا على ستيم فوراً!"</p>
+                <strong style="color:#66fcf1; font-size:13px;">- أحمد محمود</strong>
+            </div>
+            <div class="review-card">
+                <div style="color:#ffc107;">⭐⭐⭐⭐⭐</div>
+                <p style="font-size:14px; color:#ddd;">"ميزة تحويل الأسعار للجنيه المصري سهلت عليا أعرف السعر بالظبط قبل ما أشتري."</p>
+                <strong style="color:#66fcf1; font-size:13px;">- سارة خالد</strong>
+            </div>
+            <div class="review-card">
+                <div style="color:#ffc107;">⭐⭐⭐⭐⭐</div>
+                <p style="font-size:14px; color:#ddd;">"تشكيلة ألعاب رائعة وواجهة المتجر احترافية جداً ومريحة للعين."</p>
+                <strong style="color:#66fcf1; font-size:13px;">- عمر طارق</strong>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <h3>تواصل معنا وتابع أحدث عروض الألعاب</h3>
+        <div class="social-links">
+            <a href="https://wa.me" target="_blank" class="s-btn" style="background:#25D366;">واتساب 💬</a>
+            <a href="https://tiktok.com" target="_blank" class="s-btn" style="background:#000000; border:1px solid #444;">تيك توك 🎵</a>
+            <a href="https://facebook.com" target="_blank" class="s-btn" style="background:#1877F2;">فيسبوك 📘</a>
+        </div>
+        <p style="color:#888; font-size:13px;">جميع الحقوق محفوظة © 2026 | تصميم وتطوير: sandy hamdy</p>
+    </footer>
 
     <script>
         var games = [
-            { id: 271590, name: "Grand Theft Auto V", price: "$14.99" },
-            { id: 1174180, name: "Red Dead Redemption 2", price: "$19.79" },
-            { id: 1091500, name: "Cyberpunk 2077", price: "$29.99" },
-            { id: 1551360, name: "Forza Horizon 5", price: "$29.99" },
-            { id: 578080, name: "PUBG: BATTLEGROUNDS", price: "مجاناً" },
-            { id: 730, name: "Counter-Strike 2", price: "مجاناً" },
-            { id: 2669320, name: "EA SPORTS FC (FIFA)", price: "$34.99" },
-            { id: 1245620, name: "ELDEN RING", price: "$39.99" },
-            { id: 1938090, name: "Call of Duty", price: "$49.99" },
-            { id: 1172470, name: "Apex Legends", price: "مجاناً" },
-            { id: 1203220, name: "NARAKA: BLADEPOINT", price: "مجاناً" },
-            { id: 1222680, name: "Need for Speed Heat", price: "$29.99" }
+            { id: 271590, name: "Grand Theft Auto V", usd: 14.99, old: 29.99, type: "paid", cat: "action", rate: 4.9, hot: true, desc: "استكشف مدينة لوس سانتوس في أضخم لعبة عالم مفتوح ومهام أونلاين.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 110GB" },
+            { id: 1174180, name: "Red Dead Redemption 2", usd: 19.79, old: 59.99, type: "paid", cat: "action", rate: 4.9, hot: true, desc: "ملحمة الغرب الأمريكي بقصة سينمائية وجرافيك واقعي مذهل.", specs: "الرامات: 12GB | المعالج: Core i7 | المساحة: 150GB" },
+            { id: 1091500, name: "Cyberpunk 2077", usd: 29.99, old: 59.99, type: "paid", cat: "action", rate: 4.7, hot: false, desc: "عش مغامرات المستقبل والتكنولوجيا في مدينة نايت سيتي.", specs: "الرامات: 12GB | المعالج: Core i7 | المساحة: 70GB" },
+            { id: 1551360, name: "Forza Horizon 5", usd: 29.99, old: 59.99, type: "paid", cat: "action", rate: 4.8, hot: true, desc: "قُد مئات السيارات الرياضية في سباقات عالم مفتوح بالمكسيك.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 110GB" },
+            { id: 578080, name: "PUBG: BATTLEGROUNDS", usd: 0, old: 0, type: "free", cat: "action", rate: 4.6, hot: true, desc: "معركة البقاء لـ 100 لاعب على جزيرة واحدة حتى آخر ناجٍ.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 40GB" },
+            { id: 730, name: "Counter-Strike 2", usd: 0, old: 0, type: "free", cat: "action", rate: 4.7, hot: false, desc: "أشهر لعبة تصويب تكتيكية جماعية في العالم.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 85GB" },
+            { id: 2669320, name: "EA SPORTS FC (FIFA)", usd: 34.99, old: 69.99, type: "paid", cat: "sport", rate: 4.5, hot: true, desc: "تجربة كرة القدم الواقعية بأحدث الانتقالات والبطولات.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 100GB" },
+            { id: 1245620, name: "ELDEN RING", usd: 39.99, old: 59.99, type: "paid", cat: "rpg", rate: 4.9, hot: false, desc: "لعبة العام في عالم فانتازيا واسع مليء بالتحديات.", specs: "الرامات: 12GB | المعالج: Core i5 | المساحة: 60GB" },
+            { id: 1938090, name: "Call of Duty", usd: 49.99, old: 69.99, type: "paid", cat: "action", rate: 4.6, hot: false, desc: "أقوى معارك الحروب الحديثة والتصويب الجماعي.", specs: "الرامات: 12GB | المعالج: Core i5 | المساحة: 125GB" },
+            { id: 1172470, name: "Apex Legends", usd: 0, old: 0, type: "free", cat: "action", rate: 4.7, hot: false, desc: "معارك أبطال سريعة بقدرات خارقة وأسلوب لعب جماعي.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 75GB" },
+            { id: 1203220, name: "NARAKA: BLADEPOINT", usd: 0, old: 0, type: "free", cat: "action", rate: 4.5, hot: false, desc: "لعبة باتل رويال تعتمد على القتال بالسيوف والحركة السريعة.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 35GB" },
+            { id: 1222680, name: "Need for Speed Heat", usd: 29.99, old: 59.99, type: "paid", cat: "action", rate: 4.6, hot: false, desc: "سباقات شوارع ليلية ومطاردات شرطة مثيرة.", specs: "الرامات: 8GB | المعالج: Core i5 | المساحة: 50GB" }
         ];
 
+        var currentFilter = "all", isEGP = false, egpRate = 54.2;
+        var favs = JSON.parse(localStorage.getItem("sandy_favs") || "[]");
         var domain = "store.steampowered" + ".com/app/";
         var cdn = "cdn.cloudflare.steamstatic" + ".com/steam/apps/";
-        var html = "";
+        var yt = "www.youtube" + ".com/results?search_query=";
 
-        for (var i = 0; i < games.length; i++) {
-            var g = games[i];
-            var imgUrl = "https://" + cdn + g.id + "/header.jpg";
-            var storeUrl = "https://" + domain + g.id;
-            html += '<div class="card"><img src="' + imgUrl + '"><h3>' + g.name + '</h3><p class="price">' + g.price + '</p><a href="' + storeUrl + '" target="_blank" class="buy-btn">افتح اللعبة الآن 🛒</a></div>';
+        // مؤقت العد التنازلي
+        var timeSec = 5 * 3600 - 1;
+        setInterval(function() {
+            if (timeSec > 0) timeSec--;
+            var h = String(Math.floor(timeSec / 3600)).padStart(2, '0');
+            var m = String(Math.floor((timeSec % 3600) / 60)).padStart(2, '0');
+            var s = String(timeSec % 60).padStart(2, '0');
+            document.getElementById("countdown").innerText = h + ":" + m + ":" + s;
+        }, 1000);
+
+        function toggleCurrency() {
+            isEGP = !isEGP;
+            document.getElementById("currBtn").innerText = isEGP ? "💱 الأسعار: بالدولار ($ USD)" : "💱 الأسعار: بالجنيه المصري (EGP)";
+            render();
         }
-        document.getElementById("grid").innerHTML = html;
+
+        function shareStore() {
+            navigator.clipboard.writeText(window.location.href);
+            alert("✅ تم نسخ رابط متجر الألعاب! يمكنكِ مشاركته الآن.");
+        }
+
+        function toggleFav(id) {
+            var idx = favs.indexOf(id);
+            if (idx > -1) favs.splice(idx, 1); else favs.push(id);
+            localStorage.setItem("sandy_favs", JSON.stringify(favs));
+            render();
+        }
+
+        function setFilter(type, btn) {
+            currentFilter = type;
+            var btns = document.querySelectorAll(".f-btn");
+            for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+            btn.classList.add("active");
+            render();
+        }
+
+        function formatPrice(val) {
+            return isEGP ? Math.round(val * egpRate) + " ج.م" : "$" + val;
+        }
+
+        function openDetailsById(id) {
+            var g = games.find(function(item) { return item.id === id; });
+            if (!g) return;
+            document.getElementById("mImg").src = "https://" + cdn + g.id + "/header.jpg";
+            document.getElementById("mTitle").innerText = g.name;
+            document.getElementById("mDesc").innerText = g.desc;
+            document.getElementById("mSpecs").innerHTML = "<strong>💻 متطلبات التشغيل:</strong><br>" + g.specs;
+            document.getElementById("mPrice").innerText = g.usd === 0 ? "مجاناً" : formatPrice(g.usd);
+            document.getElementById("mTrailer").href = "https://" + yt + encodeURIComponent(g.name + " official trailer");
+            document.getElementById("mLink").href = "https://" + domain + g.id;
+            document.getElementById("detailsModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("detailsModal").style.display = "none";
+        }
+
+        function render() {
+            document.getElementById("favCount").innerText = favs.length;
+            var q = document.getElementById("search").value.toLowerCase();
+            var sortVal = document.getElementById("sortSelect").value;
+            var list = games.slice();
+
+            if (sortVal === "low") list.sort(function(a, b) { return a.usd - b.usd; });
+            else if (sortVal === "high") list.sort(function(a, b) { return b.usd - a.usd; });
+            else if (sortVal === "rate") list.sort(function(a, b) { return b.rate - a.rate; });
+
+            var html = "";
+            for (var i = 0; i < list.length; i++) {
+                var g = list[i];
+                var isFav = favs.indexOf(g.id) > -1;
+                var matchFilter = (currentFilter === "all") || (currentFilter === "fav" && isFav) || (currentFilter === "action" && g.cat === "action") || (g.type === currentFilter);
+                if (matchFilter && g.name.toLowerCase().indexOf(q) > -1) {
+                    var priceHtml = g.usd === 0 ? '<span class="price">مجاناً</span>' : '<span class="old-price">' + formatPrice(g.old) + '</span><span class="price">' + formatPrice(g.usd) + '</span>';
+                    var hotTag = g.hot ? '<span class="hot-badge">🔥 الأكثر مبيعاً</span>' : '';
+                    var heart = isFav ? '❤️' : '🤍';
+                    html += '<div class="card">' + hotTag + '<button class="fav-btn" onclick="toggleFav(' + g.id + ')">' + heart + '</button><img onclick="openDetailsById(' + g.id + ')" src="https://' + cdn + g.id + '/header.jpg"><div class="rating">⭐ ' + g.rate + '</div><h3>' + g.name + '</h3><div class="price-box">' + priceHtml + '</div><button onclick="openDetailsById(' + g.id + ')" class="buy-btn">عرض التفاصيل والشراء 🔍</button></div>';
+                }
+            }
+            document.getElementById("grid").innerHTML = html || "<p>لا توجد ألعاب مطابقة حالياً</p>";
+        }
+        render();
     </script>
 </body>
 </html>
+
 
